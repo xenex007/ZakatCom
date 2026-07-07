@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     Zakat Universelle — v1.0
+     Squelette HTML source + design system « Terre & Mîzân »
+     (structure, thèmes clair/sombre, i18n FR/AR/EN + RTL, navigation)
+     Auteur : XeneX Ameen — Sadaqa Jariya
+     NB : ce fichier est la source modulaire (voir architecture
+     dans CONTEXTE_PROJET.md). Le fichier unique hors-ligne livré
+     à l'utilisateur est dist/index.html, généré par bundle.py.
+     ============================================================ -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6e63">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Calcul de la Zakat des biens productifs (commerce, élevage, agriculture) selon la jurisprudence sunnite, hors-ligne et gratuit.">
+<title>Zakat Universelle — زكاة الأموال الإنتاجية</title>
+
+<!-- Anti-flash : applique thème + langue AVANT le rendu pour éviter le scintillement -->
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem('zu_theme');
+    if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches)){
+      document.documentElement.setAttribute('data-theme','dark');
+    }
+    var l = localStorage.getItem('zu_lang');
+    if (l === 'ar'){
+      document.documentElement.setAttribute('lang','ar');
+      document.documentElement.setAttribute('dir','rtl');
+    }
+  }catch(e){}
+})();
+</script>
+
+<!-- Style centralisé (voir style.css) -->
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ============================ HEADER ============================ -->
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg class="mizan" viewBox="0 0 48 46" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="24" cy="10" r="2.4" fill="currentColor" stroke="none"/>
+        <path d="M24 12 V37"/>
+        <path d="M11 13 H37"/>
+        <path d="M24 37 L20 40 M24 37 L28 40 M17 40 H31"/>
+        <path d="M11 13 L7 23 M11 13 L15 23 M5.5 23 Q11 30.5 16.5 23"/>
+        <path d="M37 13 L33 23 M37 13 L41 23 M31.5 23 Q37 30.5 42.5 23"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <strong class="brand-title" data-i18n="app.title">Zakat Universelle</strong>
+      <span class="brand-sub" data-i18n="app.subtitle">Zakat des biens productifs</span>
+    </span>
+  </div>
+
+  <div class="header-actions">
+    <div class="lang-switch" role="group" data-i18n-aria="header.lang" aria-label="Langue">
+      <button class="lang-btn" data-lang="fr" type="button">FR</button>
+      <button class="lang-btn" data-lang="en" type="button">EN</button>
+      <button class="lang-btn" data-lang="ar" type="button">ع</button>
+    </div>
+    <button id="themeBtn" class="icon-btn" type="button" data-i18n-aria="header.theme" aria-label="Changer le thème"><span id="themeIcon">🌙</span></button>
+    <button id="helpBtn" class="icon-btn" type="button" data-i18n-aria="header.help" aria-label="Aide">❔</button>
+  </div>
+</header>
+
+<!-- ============================ NAVIGATION ============================ -->
+<nav class="app-nav" data-i18n-aria="nav.aria" aria-label="Navigation principale">
+  <button class="nav-btn" data-view="home" type="button"><span class="nav-ic" aria-hidden="true">🏠</span><span data-i18n="nav.home">Accueil</span></button>
+  <button class="nav-btn" data-view="guided" type="button"><span class="nav-ic" aria-hidden="true">📿</span><span data-i18n="nav.guided">Calcul</span></button>
+  <button class="nav-btn" data-view="results" type="button"><span class="nav-ic" aria-hidden="true">📊</span><span data-i18n="nav.results">Résultats</span></button>
+  <button class="nav-btn" data-view="guide" type="button"><span class="nav-ic" aria-hidden="true">📖</span><span data-i18n="nav.guide">Guide</span></button>
+  <button class="nav-btn" data-view="nisab" type="button"><span class="nav-ic" aria-hidden="true">📜</span><span data-i18n="nav.nisab">Nisab</span></button>
+</nav>
+
+<!-- ============================ CONTENU ============================ -->
+<main class="app-main">
+
+  <!-- VUE : Configuration initiale (Pays & Devise & Nisab MODIFIABLE) -->
+  <section class="view" data-view-section="setup" id="setupSection">
+    <div class="form-card setup-card">
+      <h2 class="fc-title" data-i18n="setup.title">Configuration — Votre Pays & Devise</h2>
+      <p class="fc-hint" data-i18n="setup.country.hint">Votre Nisab (seuil minimum) s'ajustera automatiquement.</p>
+
+      <!-- NOTE IMPORTANTE EN SURBRILLANCE -->
+      <div class="setup-warning">
+        <p class="setup-warning-text">
+          ⚠️ <strong data-i18n="setup.warning.label">IMPORTANT :</strong>
+          <span data-i18n="setup.warning.text">Renseignez-vous auprès des autorités religieuses responsables de la Zakat dans votre pays pour le Nisab officiel de cette année. Les valeurs ci-dessous sont à titre informatif.</span>
+        </p>
+      </div>
+
+      <div class="setup-field">
+        <label for="countrySelect" data-i18n="setup.country.q">Quel est votre pays de résidence ?</label>
+        <select id="countrySelect" class="in-text">
+          <option value="DZA">🇩🇿 Algérie (DA)</option>
+          <option value="SAU">🇸🇦 Arabie Saoudite (SAR)</option>
+          <option value="EGY">🇪🇬 Égypte (EGP)</option>
+          <option value="ARE">🇪🇦 Émirats Arabes (AED)</option>
+          <option value="MAR">🇲🇦 Maroc (MAD)</option>
+          <option value="TUN">🇹🇳 Tunisie (TND)</option>
+          <option value="MRT">🇲🇷 Mauritanie (MRU)</option>
+          <option value="FRA">🇫🇷 France (EUR)</option>
+          <option value="USA">🇺🇸 États-Unis (USD)</option>
+          <option value="ESP">🇪🇸 Espagne (EUR)</option>
+          <option value="BEL">🇧🇪 Belgique (EUR)</option>
+          <option value="ITA">🇮🇹 Italie (EUR)</option>
+          <option value="CUSTOM" data-i18n="setup.country.other">🌍 Autre pays / devise</option>
+        </select>
+      </div>
+
+      <div id="nisabDisplay" class="setup-nisab-display">
+        <p id="nisabText" class="setup-nisab-text"></p>
+        <p id="nisabSource" class="setup-nisab-source"></p>
+      </div>
+
+      <!-- CHAMPS DE SAISIE NISAB (MODIFIABLE) -->
+      <div class="setup-nisab-input-wrap">
+        <label for="nisabInputField" class="setup-nisab-input-label">
+          <span data-i18n="setup.nisab.label">Nisab</span>
+          <span id="deviseLabel" class="setup-devise-label"></span>
+          <span data-i18n="setup.nisab.modifiable">(Modifiable) :</span>
+        </label>
+        <input id="nisabInputField" type="text" inputmode="numeric" class="in-money"
+               data-i18n-placeholder="setup.nisab.placeholder"
+               placeholder="Saisir ou modifier le Nisab">
+        <p class="setup-nisab-hint" data-i18n="setup.nisab.hint">
+          ℹ️ Vous pouvez modifier cette valeur selon les données officielles de votre pays.
+        </p>
+      </div>
+
+      <!-- CHAMPS POUR "AUTRE PAYS" (CACHÉ PAR DÉFAUT) -->
+      <div id="customCountryFields" class="setup-custom-fields" style="display: none;">
+        <label for="customCountryName" data-i18n="setup.custom.countryname.label">Nom de votre pays :</label>
+        <input id="customCountryName" type="text" class="in-text" data-i18n-placeholder="setup.custom.countryname.placeholder" placeholder="Ex: Canada">
+
+        <label for="customCurrencyCode" data-i18n="setup.custom.currencycode.label">Code devise (Ex: CAD, CHF) :</label>
+        <input id="customCurrencyCode" type="text" class="in-text setup-currency-code" data-i18n-placeholder="setup.custom.currencycode.placeholder" placeholder="Ex: CAD">
+      </div>
+
+      <button class="btn btn-primary setup-continue-btn" id="setupContinueBtn" type="button" data-i18n="setup.continue">Continuer</button>
+    </div>
+  </section>
+
+  <!-- VUE : Accueil -->
+  <section class="view" data-view-section="home">
+    <div class="hero">
+      <p class="bismillah" data-i18n="home.bismillah">بسم الله الرحمن الرحيم</p>
+      <h1 class="hero-title" data-i18n="home.hero.title">Calculez la Zakat de vos biens productifs</h1>
+      <p class="hero-text" data-i18n="home.hero.text">Commerce, industrie, métiers, élevage et agriculture — selon la jurisprudence sunnite, chaque règle sourcée. 100 % hors-ligne, gratuit, sans publicité.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" data-go="guided" type="button" data-i18n="home.cta.guided">Commencer le calcul</button>
+      </div>
+    </div>
+
+    <!-- Sélection des domaines déplacée dans l'assistant guidé (évite la redondance avec l'accueil) -->
+
+    <footer class="home-credits">
+      <p data-i18n="cred.jariya">Application offerte comme Sadaqa Jariya : gratuite, hors-ligne, librement partageable.</p>
+      <p><span data-i18n="cred.by">Par</span> XeneX Ameen · v1.0 · <a href="mailto:xenex007@gmail.com?subject=Zakat%20Universelle" data-i18n="cred.bug">Signaler un bug</a></p>
+    </footer>
+  </section>
+
+  <!-- VUE : Calcul guidé (assistant) -->
+  <section class="view" data-view-section="guided" hidden>
+    <div class="guided">
+      <div class="guided-progress"><span class="guided-bar" id="guidedBar"></span></div>
+      <p class="guided-stepnum" id="guidedStepNum"></p>
+      <div id="guidedBody"></div>
+      <div class="guided-nav">
+        <button class="btn btn-ghost" id="guidedBack" type="button">Précédent</button>
+        <button class="btn btn-primary" id="guidedNext" type="button">Suivant</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- VUE : Résultats (consolidés 3 domaines) -->
+  <section class="view" data-view-section="results" hidden>
+    <div id="resultWrap"></div>
+  </section>
+
+  <!-- VUE : Guide juridique (accordéon sourcé) -->
+  <section class="view" data-view-section="guide" hidden>
+    <div class="form-card">
+      <h2 class="fc-title" data-i18n="guide.title">Guide juridique</h2>
+      <p class="fc-hint" data-i18n="guide.intro">Explications bilingues, sources à l'appui (hadiths Sahih, savants reconnus).</p>
+      <div class="acc" id="guideAcc"></div>
+    </div>
+  </section>
+
+  <!-- VUE : Historique Nisab -->
+  <section class="view" data-view-section="nisab" hidden>
+    <div class="form-card">
+      <h2 class="fc-title" data-i18n="nisab.title">Historique du Nisab</h2>
+      <p class="fc-hint" data-i18n="nisab.intro">Seuils officiels annuels (Min. Affaires Religieuses, Algérie), indexés sur l'or. Touchez une année pour l'appliquer.</p>
+      <button class="btn-add" id="addNissabBtn" type="button" data-i18n="nisab.add">+ Ajouter un Nisab</button>
+      <div class="add-nissab" id="addNissabForm" hidden>
+        <div class="grid3">
+          <div><label data-i18n="nisab.f.year">Année (grégorien)</label><input id="newNissabYear" type="text" inputmode="numeric" class="in-text"></div>
+          <div><label data-i18n="nisab.f.hijri">Hégire</label><input id="newNissabHijri" type="text" class="in-text"></div>
+          <div><label data-i18n="nisab.f.val">Valeur (DA)</label><input id="newNissabVal" type="text" inputmode="decimal" class="in-money"></div>
+        </div>
+        <div class="add-actions">
+          <button class="btn-add" id="saveNissabBtn" type="button" data-i18n="nisab.save">Enregistrer</button>
+          <button class="btn-ghost btn-sm" id="cancelNissabBtn" type="button" data-i18n="nisab.cancel">Annuler</button>
+        </div>
+      </div>
+      <div class="nisab-list" id="nisabTable"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================ FOOTER (actions) ============================ -->
+<footer class="app-footer">
+  <button class="foot-btn" data-action="save" type="button"><span aria-hidden="true">💾</span><span data-i18n="footer.save">Sauvegarder</span></button>
+  <button class="foot-btn" data-action="import" type="button"><span aria-hidden="true">📂</span><span data-i18n="footer.load">Charger</span></button>
+  <button class="foot-btn" data-action="pdf" type="button"><span aria-hidden="true">📄</span><span data-i18n="footer.pdf">PDF</span></button>
+  <button class="foot-btn" data-action="share" type="button"><span aria-hidden="true">🔗</span><span data-i18n="footer.share">Partager</span></button>
+  <button class="foot-btn" data-action="reset" type="button"><span aria-hidden="true">♻️</span><span data-i18n="footer.reset">Réinitialiser</span></button>
+</footer>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+<div id="printArea" aria-hidden="true"></div>
+<div class="modal-overlay" id="modalOverlay" hidden><div class="modal" id="modalBox" role="dialog" aria-modal="true"></div></div>
+
+<!-- ===== Scripts : ordre critique préservé (chaque module = une IIFE sur window.ZU) ===== -->
+<script src="src/rules.js"></script>
+<script src="src/i18n-texts.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/core-i18n.js"></script>
+<script src="src/ui-setup.js"></script>
+<script src="src/ui-tijara.js"></script>
+<script src="src/ui-anam.js"></script>
+<script src="src/ui-zuru.js"></script>
+<script src="src/ui-results.js"></script>
+<script src="src/ui-guided.js"></script>
+<script src="src/storage.js"></script>
+<script src="src/guide.js"></script>
+</body>
+</html>
